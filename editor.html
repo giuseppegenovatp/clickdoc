@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickDoc Editor 1.3</title>
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="top-left">
+        <img src="icons/icon32.png" alt="ClickDoc" class="top-logo" />
+        <div class="brand-block">
+          <span class="brand-name">Click<span>Doc</span></span>
+          <span class="badge-ver">v1.3</span>
+        </div>
+        <input id="guideTitleInput" class="title-input" type="text" placeholder="Titolo della guida..." />
+        <span id="saveStatus" class="save-status">Salvato in locale</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnOpenLibrary" class="btn btn-ghost" type="button">Libreria / Importa</button>
+        <button id="btnNewGuideTop" class="btn btn-ghost" type="button">Nuova guida</button>
+        <button id="btnResumeTop" class="btn btn-secondary" type="button">Riprendi REC</button>
+        <button id="btnOpenExport" class="btn btn-primary" type="button">Esporta / Salva</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT: STEPS LIST -->
+      <aside class="sidebar-left">
+        <div class="pane-header">
+          <span>Passaggi (<span id="stepsTotal">0</span>)</span>
+          <button id="btnAddImage" class="btn-icon-text" type="button" title="Aggiungi uno screenshot dal computer">+ Immagine</button>
+          <input id="fileAddImage" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+        <div id="stepsList" class="steps-list"></div>
+        <div class="pane-footer">
+          <button id="btnEditGuideDesc" class="btn btn-ghost btn-block" type="button">Note / Descrizione guida</button>
+        </div>
+      </aside>
+
+      <!-- CENTER: CANVAS EDITOR -->
+      <main class="stage-wrap">
+        <div class="toolbar">
+          <div class="tool-group" role="toolbar" aria-label="Strumenti editor">
+            <button class="tool-btn active" data-tool="select" type="button" title="Seleziona e sposta (V)">
+              <svg viewBox="0 0 24 24"><path d="M5 3l14 9-7 1.5L9.5 21 5 3z"/></svg><span>Sposta</span>
+            </button>
+            <button class="tool-btn" data-tool="click" type="button" title="Riposiziona il marker del clic (C)">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Clic</span>
+            </button>
+            <button class="tool-btn" data-tool="redact" type="button" title="Oscura con rettangolo nero opaco (R)">
+              <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" stroke="none"/></svg><span>Oscura</span>
+            </button>
+            <button class="tool-btn" data-tool="blur" type="button" title="Pixelizza dati sensibili (B)">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6"/><rect x="9" y="3" width="6" height="6" opacity=".5"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="9" width="6" height="6" opacity=".5"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6" opacity=".5"/><rect x="3" y="15" width="6" height="6"/><rect x="9" y="15" width="6" height="6" opacity=".5"/><rect x="15" y="15" width="6" height="6"/></svg><span>Pixel</span>
+            </button>
+            <button class="tool-btn" data-tool="highlight" type="button" title="Evidenzia area (H)">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></svg><span>Evidenzia</span>
+            </button>
+            <button class="tool-btn" data-tool="arrow" type="button" title="Freccia direzionale / percorso (A)">
+              <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg><span>Freccia</span>
+            </button>
+            <button class="tool-btn" data-tool="label" type="button" title="Aggiungi etichetta di testo (T)">
+              <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg><span>Testo</span>
+            </button>
+          </div>
+
+          <div class="tool-sep"></div>
+
+          <div class="tool-group">
+            <button id="btnUndo" class="tool-btn" type="button" title="Annulla (Ctrl+Z)">Annulla</button>
+            <button id="btnRedo" class="tool-btn" type="button" title="Ripristina (Ctrl+Y)">Ripristina</button>
+          </div>
+
+          <div class="tool-sep"></div>
+
+          <div class="tool-group zoom-group">
+            <button id="btnZoomOut" class="tool-btn" type="button" title="Riduci zoom">-</button>
+            <button id="btnZoomFit" class="tool-btn" type="button" title="Adatta allo schermo"><span id="zoomLabel">Adatta</span></button>
+            <button id="btnZoomIn" class="tool-btn" type="button" title="Aumenta zoom">+</button>
+          </div>
+        </div>
+
+        <div id="canvasViewport" class="canvas-viewport">
+          <div id="emptyState" class="empty-state hidden">
+            <h2>Nessun passaggio in questa guida</h2>
+            <p>Avvia una registrazione dalla pagina web, carica un file <strong>JSON clickdoc-v1</strong> dalla Libreria, oppure aggiungi immagini dal PC.</p>
+            <div class="empty-actions">
+              <button id="btnEmptyAddImg" class="btn btn-primary" type="button">Aggiungi immagini</button>
+              <button id="btnEmptyImport" class="btn btn-secondary" type="button">Importa JSON</button>
+            </div>
+          </div>
+          <div id="canvasWrap" class="canvas-wrap hidden">
+            <canvas id="editorCanvas"></canvas>
+          </div>
+        </div>
+
+        <div id="privacyHint" class="privacy-hint hidden">
+          Anteprima live: oscuramenti e pixelatura vengono impressi definitivamente nei pixel al momento dell'esportazione (oppure subito dal pannello destro).
+        </div>
+      </main>
+
+      <!-- RIGHT: INSPECTOR -->
+      <aside class="sidebar-right">
+        <div class="pane-header">
+          <span id="inspectorHeader">Dettagli passaggio</span>
+          <button id="btnDeleteStep" class="btn-icon-danger" type="button" title="Elimina questo passaggio">Elimina</button>
+        </div>
+
+        <div id="inspectorBody" class="inspector-body">
+          <div class="field">
+            <label for="stepTitleInput">Titolo del passaggio</label>
+            <input id="stepTitleInput" class="input" type="text" />
+          </div>
+          <div class="field">
+            <label for="stepDescInput">Descrizione / Istruzioni</label>
+            <textarea id="stepDescInput" class="textarea" rows="3" placeholder="Spiega cosa fare in questo passaggio..."></textarea>
+          </div>
+          <div class="field">
+            <label for="stepUrlInput">URL / Percorso pagina</label>
+            <input id="stepUrlInput" class="input mono" type="text" placeholder="https://..." />
+          </div>
+
+          <div class="section-card">
+            <div class="row-between">
+              <label class="check">
+                <input id="chkClickVisible" type="checkbox" checked />
+                <span>Mostra marker clic</span>
+              </label>
+              <select id="clickStyleSelect" class="select-sm">
+                <option value="pulse">Cerchio + Alone</option>
+                <option value="dot">Solo cerchio</option>
+                <option value="ring">Anello vuoto</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="clickXInput">Pos. X (%)</label>
+                <input id="clickXInput" class="input mono" type="number" min="0" max="100" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="clickYInput">Pos. Y (%)</label>
+                <input id="clickYInput" class="input mono" type="number" min="0" max="100" step="0.1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- SELECTED ANNOTATION OPTIONS -->
+          <div id="annInspector" class="section-card hidden">
+            <div class="row-between">
+              <strong id="annTypeLabel">Annotazione</strong>
+              <button id="btnDeleteAnn" class="btn-icon-danger" type="button">Rimuovi</button>
+            </div>
+            <div id="annLabelField" class="field hidden">
+              <label for="annTextInput">Testo etichetta</label>
+              <input id="annTextInput" class="input" type="text" />
+            </div>
+            <div id="annBlurField" class="field hidden">
+              <label for="annIntensityInput">Intensità pixel (<span id="annIntensityVal">14</span> px)</label>
+              <input id="annIntensityInput" type="range" min="6" max="36" step="2" value="14" />
+            </div>
+            <div id="annColorField" class="field">
+              <label>Colore</label>
+              <div class="swatches" id="annSwatches">
+                <button type="button" class="swatch" data-color="#ed6d0c" style="background:#ed6d0c" title="Arancione ClickDoc"></button>
+                <button type="button" class="swatch" data-color="#facc15" style="background:#facc15" title="Giallo"></button>
+                <button type="button" class="swatch" data-color="#22c55e" style="background:#22c55e" title="Verde"></button>
+                <button type="button" class="swatch" data-color="#3b82f6" style="background:#3b82f6" title="Blu"></button>
+                <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444" title="Rosso"></button>
+                <button type="button" class="swatch" data-color="#090909" style="background:#090909" title="Nero opaco"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ANNOTATIONS LIST & PRIVACY BURN -->
+          <div class="section-card">
+            <div class="row-between">
+              <strong>Elementi sopra l'immagine</strong>
+              <span id="annCountBadge" class="mini-pill">0</span>
+            </div>
+            <div id="annList" class="ann-list"></div>
+            <button id="btnFlattenNow" class="btn btn-warn btn-block hidden" type="button">
+              Applica oscuramenti permanentemente
+            </button>
+            <div id="flattenedBadge" class="ok-note hidden">
+              Oscuramenti già impressi nei pixel di questa immagine.
+            </div>
+          </div>
+
+          <details class="section-card meta-details">
+            <summary>Dettagli tecnici elemento cliccato</summary>
+            <div class="field mt-6">
+              <label>Tag HTML</label>
+              <input id="elTagInput" class="input mono" type="text" readonly />
+            </div>
+            <div class="field">
+              <label>Selettore CSS</label>
+              <input id="elSelectorInput" class="input mono" type="text" />
+            </div>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT -->
+  <div id="exportModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2>Esporta e salva la guida</h2>
+        <button class="modal-close" data-close="exportModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          Tutto avviene sul tuo computer. Eventuali <strong>oscuramenti neri e pixelature</strong> vengono sempre impressi in modo definitivo nei pixel esportati.
+        </p>
+
+        <div class="export-opts">
+          <div class="field">
+            <label for="expQuality">Qualità immagini esportate</label>
+            <select id="expQuality" class="select">
+              <option value="0.72|1400">Compatta (1400px · file più leggero)</option>
+              <option value="0.84|1600" selected>Bilanciata (1600px · consigliata)</option>
+              <option value="0.92|1920">Massima (1920px · HD)</option>
+            </select>
+          </div>
+          <label class="check">
+            <input id="expBakeVisual" type="checkbox" checked />
+            <span>Imprimi anche marker, frecce ed evidenziazioni nel JSON</span>
+          </label>
+          <div class="row-between">
+            <label class="check">
+              <input id="expHtmlToc" type="checkbox" checked />
+              <span>Includi indice in HTML</span>
+            </label>
+            <select id="expHtmlTheme" class="select-sm">
+              <option value="dark">HTML Scuro</option>
+              <option value="light">HTML Chiaro</option>
+            </select>
+          </div>
+          <label class="check">
+            <input id="expIncludeUrls" type="checkbox" checked />
+            <span>Includi URL delle pagine in HTML</span>
+          </label>
+        </div>
+
+        <div class="export-grid">
+          <button id="btnDoExportJson" class="exp-tile" type="button">
+            <strong>JSON (clickdoc-v1)</strong>
+            <span>Compatibile con ClickDoc v1.0 e reimportabile</span>
+          </button>
+          <button id="btnDoExportHtml" class="exp-tile" type="button">
+            <strong>HTML autonomo</strong>
+            <span>Un solo file apribile ovunque con tema chiaro/scuro</span>
+          </button>
+          <button id="btnDoExportPdf" class="exp-tile" type="button">
+            <strong>PDF / Stampa</strong>
+            <span>Apre l'anteprima A4 pronta per «Salva come PDF»</span>
+          </button>
+          <button id="btnDoExportMd" class="exp-tile" type="button">
+            <strong>Markdown (.md)</strong>
+            <span>Testo strutturato per Notion, GitHub o README</span>
+          </button>
+          <button id="btnDoExportPng" class="exp-tile" type="button">
+            <strong>PNG passo corrente</strong>
+            <span>Scarica solo lo screenshot modificato attuale</span>
+          </button>
+          <button id="btnDoCopyText" class="exp-tile" type="button">
+            <strong>Copia testo passaggi</strong>
+            <span>Copia elenco numerato negli appunti</span>
+          </button>
+        </div>
+        <div id="exportProgress" class="progress-text hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIBRARY & IMPORT -->
+  <div id="libraryModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2>Libreria locale &amp; Importa JSON</h2>
+        <button class="modal-close" data-close="libraryModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="row-between gap-10">
+          <button id="btnImportJson" class="btn btn-primary" type="button">Importa file JSON (clickdoc-v1)</button>
+          <input id="fileImportJson" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btnCreateBlankGuide" class="btn btn-secondary" type="button">+ Nuova guida vuota</button>
+        </div>
+        <div id="libraryList" class="library-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIDE DESCRIPTION -->
+  <div id="descModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Note e descrizione della guida</h2>
+        <button class="modal-close" data-close="descModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="guideDescInput">Introduzione mostrata in HTML / PDF / Markdown</label>
+          <textarea id="guideDescInput" class="textarea" rows="5" placeholder="Aggiungi prerequisiti, note o scopo della guida..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button id="btnSaveDesc" class="btn btn-primary" type="button">Salva descrizione</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERIC CONFIRM -->
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="confirmModalTitle">Conferma</h2>
+        <button class="modal-close" data-close="confirmModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalText" class="modal-note"></p>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" data-close="confirmModal" type="button">Annulla</button>
+          <button id="btnConfirmModalYes" class="btn btn-danger" type="button">Conferma</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

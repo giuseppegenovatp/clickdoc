@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickDoc Recorder 1.3</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="ClickDoc" class="logo" />
+        <div>
+          <div class="brand-name">Click<span>Doc</span></div>
+          <div class="brand-ver">Recorder v1.3 · Locale</div>
+        </div>
+      </div>
+      <span class="status-pill" id="statusPill">Pronto</span>
+    </header>
+
+    <div class="alert hidden" id="alertBox"></div>
+
+    <!-- STATE: IDLE -->
+    <section id="viewIdle" class="stack">
+      <div class="card">
+        <label class="label" for="newTitleInput">Titolo della nuova guida</label>
+        <input id="newTitleInput" class="input" type="text" placeholder="Es. Come configurare Gmail" value="Nuova Guida ClickDoc" />
+        <button id="btnStartNew" class="btn btn-primary btn-block" type="button">
+          <span class="dot-inline"></span> Avvia nuova registrazione
+        </button>
+      </div>
+
+      <div class="card compact-options">
+        <div class="row-between">
+          <label class="opt-label" for="qualitySelect">Qualità screenshot</label>
+          <select id="qualitySelect" class="select">
+            <option value="0.72|1400">Leggera (JSON snello)</option>
+            <option value="0.82|1600" selected>Bilanciata (consigliata)</option>
+            <option value="0.90|1920">Alta (Full HD)</option>
+          </select>
+        </div>
+        <label class="check">
+          <input id="chkAutoEditor" type="checkbox" checked />
+          <span>Apri l'editor automaticamente allo Stop</span>
+        </label>
+        <label class="check">
+          <input id="chkAutoRedactPwd" type="checkbox" checked />
+          <span>Oscura in automatico i campi password</span>
+        </label>
+      </div>
+
+      <button id="btnOpenLibraryIdle" class="btn btn-ghost btn-block" type="button">
+        Apri Editor / Libreria / Importa JSON
+      </button>
+    </section>
+
+    <!-- STATE: RECORDING -->
+    <section id="viewRecording" class="stack hidden">
+      <div class="card rec-card">
+        <div class="rec-top">
+          <div class="rec-indicator">
+            <span class="pulse-dot"></span>
+            <span>REGISTRAZIONE ATTIVA</span>
+          </div>
+          <div class="step-counter"><span id="recCount">0</span> passi</div>
+        </div>
+        <div class="rec-title" id="recTitle">Nuova Guida ClickDoc</div>
+        <div class="last-step" id="recLastStep">Fai clic sugli elementi della pagina per catturare il primo passaggio.</div>
+      </div>
+
+      <button id="btnStopAndEdit" class="btn btn-primary btn-block" type="button">
+        Stop, modifica ed esporta
+      </button>
+
+      <div class="grid-2">
+        <button id="btnPause" class="btn btn-secondary" type="button">Metti in pausa</button>
+        <button id="btnManualSnap" class="btn btn-secondary" type="button">Scatta istantanea</button>
+      </div>
+
+      <div class="mini-actions">
+        <button id="btnUndoRec" class="link-btn" type="button">Annulla ultimo passo</button>
+        <span class="sep">·</span>
+        <button id="btnDiscardAskRec" class="link-btn danger" type="button">Scarta sessione</button>
+      </div>
+    </section>
+
+    <!-- STATE: PAUSED -->
+    <section id="viewPaused" class="stack hidden">
+      <div class="card paused-card">
+        <div class="rec-top">
+          <span class="paused-badge">SESSIONE IN PAUSA</span>
+          <span class="step-counter"><span id="pausedCount">0</span> passi</span>
+        </div>
+        <label class="label mt-6" for="pausedTitleInput">Titolo guida corrente</label>
+        <input id="pausedTitleInput" class="input" type="text" placeholder="Titolo della guida" />
+        <div class="last-step" id="pausedLastStep"></div>
+      </div>
+
+      <button id="btnOpenEditorPaused" class="btn btn-primary btn-block" type="button">
+        Apri Editor (oscura dati / modifica / esporta)
+      </button>
+
+      <div class="grid-2">
+        <button id="btnResume" class="btn btn-secondary" type="button">Riprendi questa</button>
+        <button id="btnNewFromPaused" class="btn btn-secondary" type="button">Nuova da zero</button>
+      </div>
+
+      <div class="grid-2">
+        <button id="btnQuickJson" class="btn btn-ghost" type="button">Esporta JSON rapido</button>
+        <button id="btnDiscardAskPaused" class="btn btn-ghost danger-border" type="button">Elimina bozza</button>
+      </div>
+
+      <!-- Inline confirmation boxes (never use window.confirm inside Chrome popup!) -->
+      <div id="confirmBox" class="confirm-box hidden">
+        <p id="confirmText">Vuoi davvero continuare?</p>
+        <div class="grid-2">
+          <button id="confirmCancel" class="btn btn-ghost" type="button">Annulla</button>
+          <button id="confirmYes" class="btn btn-danger" type="button">Conferma</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

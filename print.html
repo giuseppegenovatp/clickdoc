@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Anteprima PDF</title>
+  <link rel="stylesheet" href="print.css" />
+</head>
+<body>
+  <header class="bar no-print">
+    <div class="bar-row">
+      <div class="brand">Click<span>Doc</span> · Anteprima PDF</div>
+      <div class="actions">
+        <button id="btnResetHidden" class="btn hidden" type="button">Ripristina nascosti</button>
+        <button id="btnBack" class="btn" type="button">Torna all'Editor</button>
+        <button id="btnPrint" class="btn btn-primary" type="button">Salva / Stampa PDF</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="ctrl">
+        <span>Layout</span>
+        <select id="optLayout">
+          <option value="2" selected>2 per pagina</option>
+          <option value="1">1 per pagina (grande)</option>
+          <option value="auto">Flusso automatico</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        <span>URL</span>
+        <select id="optUrls">
+          <option value="none" selected>Nascosti</option>
+          <option value="clean">Puliti</option>
+          <option value="full">Completi</option>
+        </select>
+      </label>
+      <label class="chk"><input id="optToc" type="checkbox" checked /><span>Indice</span></label>
+      <label class="chk"><input id="optHideSnap" type="checkbox" /><span>Escludi «Istantanea»</span></label>
+      <label class="chk"><input id="optDate" type="checkbox" /><span>Data</span></label>
+      <label class="chk"><input id="optFooter" type="checkbox" /><span>Nota ClickDoc</span></label>
+    </div>
+    <div class="print-tip">
+      Nella finestra di stampa scegli <strong>Salva come PDF</strong> · attiva <strong>Grafica di sfondo</strong> · se compaiono ancora date o indirizzi disattiva <strong>Intestazioni e piè di pagina</strong>.
+    </div>
+  </header>
+
+  <table class="print-sheet">
+    <thead><tr><td class="page-pad-top"></td></tr></thead>
+    <tbody>
+      <tr>
+        <td class="page-body">
+          <main id="content" class="container">
+            <p class="loading">Preparazione degli screenshot...</p>
+          </main>
+        </td>
+      </tr>
+    </tbody>
+    <tfoot><tr><td class="page-pad-bottom"></td></tr></tfoot>
+  </table>
+
+  <script type="module" src="print.js"></script>
+</body>
+</html>
